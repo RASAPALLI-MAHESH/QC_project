@@ -1,0 +1,24 @@
+# Same pipeline on the real PaySim CSV (Kaggle: ealaxi/paysim1) saved as data/raw/paysim.csv.
+# PaySim has no 'frequency' column, so the rule uses PaySim's dominant fraud pattern:
+# a large TRANSFER/CASH_OUT that drains the sender's account.
+name: paysim_rule
+seed: 42
+data:
+  source: paysim
+  path: data/raw/paysim.csv
+  pool_size: 50000
+  fraud_fraction: 0.02     # over-sample fraud in the pool (PaySim is ~0.13% fraud)
+search_set: {n_index: 5, fraud_fraction: 0.25}
+features:
+  amount:           {bits: 3, kind: continuous}
+  drain_ratio:      {bits: 2, kind: continuous}
+  is_transfer_type: {bits: 1, kind: integer}
+oracle:
+  type: rule
+  name: paysim_drain_rule
+  conditions:
+    - [is_transfer_type, ">", 0]
+    - [amount, ">", 100000]
+    - [drain_ratio, ">", 0.99]
+search: {trials: 20, find_all_trials: 3, shots: 4096}
+ml_baselines: true

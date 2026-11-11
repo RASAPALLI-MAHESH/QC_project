@@ -1,0 +1,18 @@
+# Stage 3 (blueprint §7): a shallow decision tree trained classically, compiled to a DNF of
+# mutually exclusive leaf paths, then to a reversible phase oracle.
+# The tree is trained on a held-out half of the pool; the search set comes from the other half.
+name: stage3_tree
+seed: 42
+data: {source: synthetic, pool_size: 20000, fraud_rate: 0.05}
+search_set: {n_index: 4, fraud_fraction: 0.25}
+features:
+  amount:           {bits: 3, kind: continuous}
+  drain_ratio:      {bits: 2, kind: continuous}
+  is_transfer_type: {bits: 1, kind: integer}
+  frequency:        {bits: 3, kind: integer}
+oracle:
+  type: tree
+  tree: {max_depth: 3, min_samples_leaf: 20, class_weight: balanced}
+search: {trials: 15, find_all_trials: 2, shots: 4096}
+verify_oracle: true
+ml_baselines: true

@@ -1,0 +1,17 @@
+# Blueprint §11.4: N = 8..128 (3..7 index qubits) x two fraud densities, Stage 2 rule oracle.
+name: sweep_rule
+seed: 42
+data: {source: synthetic, pool_size: 20000, fraud_rate: 0.05}
+features:
+  amount:    {bits: 4, kind: continuous}
+  frequency: {bits: 3, kind: integer}
+oracle:
+  type: rule
+  conditions:
+    - [amount, ">", 50000]
+    - [frequency, ">", 5]
+search: {trials: 10, find_all_trials: 2, shots: 2048, max_find_all_M: 40}
+verify_oracle: true
+sweep:
+  n_index: [3, 4, 5, 6, 7]
+  fraud_fraction: [0.1, 0.25]

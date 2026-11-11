@@ -1,0 +1,27 @@
+# Stage 2 (blueprint §7): QROM-loaded features + reversible comparators.
+# Fraud predicate (blueprint §4.2): amount > 50000 AND frequency > 5.
+name: stage2_rule
+seed: 42
+data:
+  source: synthetic        # or: paysim (see paysim_rule.yaml)
+  pool_size: 20000
+  fraud_rate: 0.05
+search_set:
+  n_index: 5               # N = 32 transactions
+  fraud_fraction: 0.25     # label-stratified sample (design knob; the predicate is never pre-evaluated)
+features:
+  amount:    {bits: 4, kind: continuous}   # 16 quantile bins; 50000 is forced to be a bin edge
+  frequency: {bits: 3, kind: integer}      # exact integer values, clipped to 0..7
+oracle:
+  type: rule
+  name: blueprint_rule
+  conditions:
+    - [amount, ">", 50000]
+    - [frequency, ">", 5]
+search:
+  max_oracle_calls_factor: 9.0
+  trials: 20
+  find_all_trials: 3
+  shots: 4096
+verify_oracle: true
+ml_baselines: true
